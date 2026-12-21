@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISP Monitor</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a href="/" class="title">ISP Monitor</a>
+
+        <div class="navbar-controls">
+
+            <span class="navbar-status" id="connection-status">
+                Checking connection...
+            </span>
+
+            <label class="theme-switch">
+                <span>Light</span>
+                <input type="checkbox" id="theme-toggle" checked>
+                <span class="slider"></span>
+                <span>Dark</span>
+            </label>
+
+            <button class="stop-button" id="stop-button">
+                <span class="stop-icon"></span>
+                Stop Monitor
+            </button>
+
+        </div>
+
+    </nav>
+
+    <main class="body">
+
+        <!-- Current Connection -->
+
+        <section class="current-section">
+
+            <div class="section-heading">
+                <h2>Current Connection</h2>
+                <span class="section-description">
+                    Latest network observation
+                </span>
+            </div>
+
+            <div class="current" id="current-data">
+
+                <div class="data-card">
+                    <span class="label">Timestamp:</span>
+                    <span class="value" id="current-timestamp">Loading...</span>
+                </div>
+
+                <div class="data-card">
+                    <span class="label">Public IP:</span>
+                    <span class="value" id="current-ip">Loading...</span>
+                </div>
+
+                <div class="data-card">
+                    <span class="label">ASN:</span>
+                    <span class="value" id="current-asn">Loading...</span>
+                </div>
+
+                <div class="data-card">
+                    <span class="label">Network:</span>
+                    <span class="value" id="current-network">Loading...</span>
+                </div>
+
+                <div class="data-card">
+                    <span class="label">Event:</span>
+                    <span class="value" id="current-event">Loading...</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Connection History -->
+
+        <section class="history-section">
+
+            <div class="section-heading">
+                <h2>Connection History</h2>
+                <span class="section-description">
+                    Previous network observations
+                </span>
+            </div>
+
+            <div class="history">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Public IP</th>
+                            <th>ASN</th>
+                            <th>Network</th>
+                            <th>Event</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="history-data">
+                        <tr>
+                            <td colspan="5">Loading history...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+    <script src="/static/script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,68 @@
+import csv_manager
+import http.server
+import json
+
+class RequestHandler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        
+        if self.path == "/":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            with open("./templates/index.html", mode="r") as file:
+                code = file.read()
+                self.wfile.write(code.encode("utf-8"))
+
+        elif self.path == "/api/current":
+            data = csv_manager.read_csv()
+            output = None
+            for i in data[::-1]:
+                if i["Event"] == "Current":
+                    output = i
+                    break
+            if output is not None:
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                output = json.dumps(output)
+                self.wfile.write(output.encode("utf-8"))
+            else:
+                self.send_response(404)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                output = {"error": "No current record found"}
+                output = json.dumps(output)
+                self.wfile.write(output.encode("utf-8"))
+
+        elif self.path == "/api/history":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            data = csv_manager.read_csv()
+            output = json.dumps(data)
+            self.wfile.write(output.encode("utf-8"))
+
+        elif self.path == "/static/style.css":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/css")
+            self.end_headers()
+            with open("./static/style.css", mode="r") as file:
+                code = file.read()
+                self.wfile.write(code.encode("utf-8"))
+
+        elif self.path == "/static/script.js":
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/javascript; charset=utf-8")
+                    self.end_headers()
+                    with open("./static/script.js", mode="r") as file:
+                        code = file.read()
+                        self.wfile.write(code.encode("utf-8"))
+
+        else:
+            self.send_response(404)
+            self.end_headers()
+            self.wfile.write(b"Unknown route")
+
+
+server = http.server.HTTPServer(("127.0.0.1", 8000), RequestHandler)
+server.serve_forever()
