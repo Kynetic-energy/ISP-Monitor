@@ -379,3 +379,15 @@ body {
     border-right: 2px solid currentColor;
     transform: rotate(90deg);
 }
+
+.status-online {
+    color: #45c98a;
+}
+
+.status-partial {
+    color: #e6ad45;
+}
+
+.status-offline {
+    color: #ed5965;
+}

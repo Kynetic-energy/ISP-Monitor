@@ -6,14 +6,24 @@ themeToggle.addEventListener("change", ()=>{
     } else {
         document.documentElement.setAttribute("data-theme", "light");
     }
-});
+})
 
 const refresh = document.getElementById("refresh-button");
 
 refresh.addEventListener("click", ()=>{
     fetchCurrent()
     fetchHistory()
-});
+})
+
+let currentOnline = false;
+let historyOnline = false;
+
+function checkConnectionStatus() {
+    if (currentOnline && historyOnline) updateConnectionStatus("Online");
+    else if (currentOnline || historyOnline) updateConnectionStatus("Partial");
+    else updateConnectionStatus("Offline");
+}
+
 function fetchCurrent(){
     fetch("/api/current")
         .then(response => {
@@ -28,8 +38,10 @@ function fetchCurrent(){
             document.getElementById("current-asn").textContent = data.ASN;
             document.getElementById("current-network").textContent = data.Network;
             document.getElementById("current-event").textContent = data.Event;
+            currentOnline = true;
+            checkConnectionStatus();
         })
-        .catch(error => {console.error(error);});
+        .catch(error => {console.error(error); currentOnline = false; checkConnectionStatus();});
 } 
 
 function fetchHistory(){
@@ -51,8 +63,18 @@ function fetchHistory(){
                 }
                 document.getElementById("history-data").appendChild(row);
             }
+            historyOnline = true;
+            checkConnectionStatus();
         })
-        .catch(error => {console.error(error);});
+        .catch(error => {console.error(error); historyOnline = false; checkConnectionStatus();});
+}
+
+function updateConnectionStatus(status) {
+    const statusElement = document.getElementById("connection-status");
+    statusElement.textContent = status;
+    if (status == "Online") statusElement.className = "navbar-status status-online";
+    else if (status == "Partial") statusElement.className = "navbar-status status-partial";
+    else statusElement.className = "navbar-status status-offline";
 }
 
 fetchCurrent();
