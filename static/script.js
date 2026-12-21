@@ -24,3 +24,24 @@ fetch("/api/current")
     })
     .catch(error => {console.error(error);});
     
+
+fetch("/api/history")
+    .then(response => {
+        if (!response.ok) throw new Error("Failed to fetch connection history");
+        return response
+    })
+    .then(response => response.json())
+    .then(data => {console.log(data);
+        document.getElementById("history-data").innerHTML = "";
+        for (const record of data){
+            const row = document.createElement("tr");
+            const indexes = [record.Timestamp, record.PublicIP, record.ASN, record.Network, record.Event];
+            for (const i of indexes){
+                const cell = document.createElement("td");
+                cell.textContent = i;
+                row.appendChild(cell);
+            }
+            document.getElementById("history-data").appendChild(row);
+        }
+    })
+    .catch(error => {console.error(error);});
