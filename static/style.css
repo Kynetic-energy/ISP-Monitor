@@ -335,3 +335,47 @@ body {
     }
 
 }
+
+.refresh-button {
+    background: var(--surface-secondary);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.refresh-button:hover {
+    background: var(--surface);
+    border-color: var(--accent);
+}
+
+.refresh-button:active {
+    transform: scale(0.97);
+}
+
+.refresh-icon {
+    display: inline-block;
+    position: relative;
+    width: 12px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: -2px;
+}
+
+.refresh-icon::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 5px;
+    height: 5px;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    transform: rotate(90deg);
+}
