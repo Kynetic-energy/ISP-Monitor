@@ -63,6 +63,17 @@ class RequestHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b"Unknown route")
 
+    def do_POST(self):
+        if self.path == "/api/stop":
+            self.server.stop_event.set()
 
-server = http.server.HTTPServer(("127.0.0.1", 8000), RequestHandler)
-server.serve_forever()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+
+            self.wfile.write(b'{"message": "Shutdown requested"}')
+
+def create_server(stop_event):
+    server = http.server.HTTPServer(("127.0.0.1", 8000), RequestHandler)
+    server.stop_event = stop_event
+    return server

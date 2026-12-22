@@ -15,6 +15,19 @@ refresh.addEventListener("click", ()=>{
     fetchHistory()
 })
 
+const stop = document.getElementById("stop-button");
+
+stop.addEventListener("click", ()=>{
+     if (confirm("THIS WILL STOP MONITORING\n\n\nAre you sure?")){
+        fetch("/api/stop", {method : "POST"})
+            .then(response => {
+                if (!response.ok) throw new Error("Failed to fetch current connection");
+                return response
+            })
+            .catch(error => {console.error(error);})
+    }
+})
+
 let currentOnline = false;
 let historyOnline = false;
 

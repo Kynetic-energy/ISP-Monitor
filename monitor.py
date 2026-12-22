@@ -70,14 +70,14 @@ def process_observation(latest):
             csv_manager.write_csv(data)
             csv_manager.append_csv(latest)
 
-def monitor_loop():
-    while(True):
+def monitor_loop(stop_event):
+    while not stop_event.is_set():
         try:
             data = ip_fetcher.fetch_ip_info()
             process_observation(data)
         except Exception as error:
             print(f"Monitoring error: {error}")
-        time.sleep(300)
+        stop_event.wait(300)
 
 if __name__ == "__main__":
     csv_manager.initialize_csv()
