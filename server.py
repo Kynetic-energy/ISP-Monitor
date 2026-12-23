@@ -77,3 +77,6 @@ def create_server(stop_event):
     server = http.server.HTTPServer(("127.0.0.1", 8000), RequestHandler)
     server.stop_event = stop_event
     return server
+
+def log_message(self, format, *args):
+    pass

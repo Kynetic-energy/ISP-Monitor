@@ -1,9 +1,23 @@
+from pathlib import Path
 import csv_manager
 import monitor
+import os
 import server
+import setup
+import socket
 import threading
 
+def is_server_running():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        return sock.connect_ex(("127.0.0.1", 8000)) == 0
+
 if __name__ == "__main__":
+
+    os.chdir(Path(__file__).resolve().parent)
+
+    if is_server_running():
+        print("ISP Monitor is already running.")
+        raise SystemExit
 
     stop_event = threading.Event()
 
@@ -17,6 +31,8 @@ if __name__ == "__main__":
     monitor_thread.start()
     server_thread.start()
     stop_event.wait()
+
+    setup.remove_startup_shortcut()
 
     http_server.shutdown()
     monitor_thread.join()
