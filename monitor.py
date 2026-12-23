@@ -1,5 +1,6 @@
 import csv_manager
 import ip_fetcher
+import logging
 import time
 from datetime import datetime, UTC
 
@@ -41,6 +42,7 @@ def process_observation(latest):
         value["Event"] = "Initial observation"
         csv_manager.append_csv(value)
         csv_manager.append_csv(latest)
+        logging.info("Initial observation: %s (%s)", latest["ip"], latest["org"])
         return
 
     if not current_exists:
@@ -53,6 +55,7 @@ def process_observation(latest):
             csv_manager.update_current(latest)
 
         else:
+            logging.info("%s: %s (%s)", change, latest["ip"], latest["org"])
             value = latest.copy()
             value["Event"] = change
             data [-1] = value
@@ -64,6 +67,7 @@ def process_observation(latest):
             csv_manager.append_csv(latest)
 
         else:
+            logging.info("%s: %s (%s)", change, latest["ip"], latest["org"])
             value = latest.copy()
             value["Event"] = change
             data [-1] = value
@@ -75,8 +79,8 @@ def monitor_loop(stop_event):
         try:
             data = ip_fetcher.fetch_ip_info()
             process_observation(data)
-        except Exception as error:
-            print(f"Monitoring error: {error}")
+        except Exception:
+            logging.exception("Monitoring error")
         stop_event.wait(300)
 
 if __name__ == "__main__":

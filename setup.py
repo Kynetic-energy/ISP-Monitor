@@ -12,6 +12,7 @@ SHORTCUT_PATH = STARTUP_DIR / "ISP Monitor.lnk"
 DESKTOP_DIR = Path(os.path.expandvars(r"%USERPROFILE%\OneDrive\Desktop"))
 START_SHORTCUT_PATH = DESKTOP_DIR / "Start ISP Monitor.lnk"
 DASHBOARD_SHORTCUT_PATH = DESKTOP_DIR / "ISP Monitor Dashboard.lnk"
+LOG_FILE = PROJECT_DIR / "data" / "isp_monitor.log"
 
 def create_dashboard_shortcut():
     shortcut_script = f"""
@@ -93,15 +94,12 @@ def is_startup_enabled():
     return SHORTCUT_PATH.exists()
 
 def launch_monitor():
-    with open(PROJECT_DIR / "debug-output.txt", "a") as output:
-        with open(PROJECT_DIR / "debug-error.txt", "a") as error:
-            subprocess.Popen(
-                [str(PYTHONW), str(MAIN_FILE)],
-                cwd=PROJECT_DIR,
-                stdout=output,
-                stderr=error
-            )
-
+    subprocess.Popen(
+        [str(PYTHONW), str(MAIN_FILE)],
+        cwd=PROJECT_DIR,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL
+    )
 def setup_application():
     create_startup_shortcut()
     create_desktop_start_shortcut()

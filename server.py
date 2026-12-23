@@ -1,6 +1,7 @@
 import csv_manager
 import http.server
 import json
+import logging
 
 class RequestHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
@@ -73,10 +74,18 @@ class RequestHandler(http.server.BaseHTTPRequestHandler):
 
             self.wfile.write(b'{"message": "Shutdown requested"}')
 
+    def log_message(self, format, *args):
+        pass
+
+class MonitorHTTPServer(http.server.HTTPServer):
+    def handle_error(self, request, client_address):
+        logging.exception(
+            "HTTP server error from client %s",
+            client_address
+        )
+
 def create_server(stop_event):
-    server = http.server.HTTPServer(("127.0.0.1", 8000), RequestHandler)
+    server = MonitorHTTPServer(("127.0.0.1", 8000), RequestHandler)
     server.stop_event = stop_event
     return server
 
-def log_message(self, format, *args):
-    pass

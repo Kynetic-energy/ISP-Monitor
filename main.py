@@ -1,5 +1,7 @@
 from pathlib import Path
 import csv_manager
+import logger
+import logging
 import monitor
 import os
 import server
@@ -12,8 +14,11 @@ def is_server_running():
         return sock.connect_ex(("127.0.0.1", 8000)) == 0
 
 if __name__ == "__main__":
-
+    
     os.chdir(Path(__file__).resolve().parent)
+
+    logger.configure_logging()
+    logging.info("ISP Monitor starting")
 
     if is_server_running():
         print("ISP Monitor is already running.")
@@ -31,6 +36,7 @@ if __name__ == "__main__":
     monitor_thread.start()
     server_thread.start()
     stop_event.wait()
+    logging.info("ISP Monitor stopping")
 
     setup.remove_startup_shortcut()
 
