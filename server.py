@@ -1,7 +1,12 @@
+from pathlib import Path
 import csv_manager
 import http.server
 import json
 import logging
+
+PROJECT_DIR = Path(__file__).resolve().parent
+TEMPLATE_DIR = PROJECT_DIR / "templates"
+STATIC_DIR = PROJECT_DIR / "static"
 
 class RequestHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
@@ -10,7 +15,7 @@ class RequestHandler(http.server.BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
-            with open("./templates/index.html", mode="r") as file:
+            with open(TEMPLATE_DIR / "index.html", mode="r") as file:
                 code = file.read()
                 self.wfile.write(code.encode("utf-8"))
 
@@ -47,17 +52,17 @@ class RequestHandler(http.server.BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "text/css")
             self.end_headers()
-            with open("./static/style.css", mode="r") as file:
+            with open(STATIC_DIR / "style.css", mode="r") as file:
                 code = file.read()
                 self.wfile.write(code.encode("utf-8"))
 
         elif self.path == "/static/script.js":
-                    self.send_response(200)
-                    self.send_header("Content-Type", "text/javascript; charset=utf-8")
-                    self.end_headers()
-                    with open("./static/script.js", mode="r") as file:
-                        code = file.read()
-                        self.wfile.write(code.encode("utf-8"))
+            self.send_response(200)
+            self.send_header("Content-Type", "text/javascript; charset=utf-8")
+            self.end_headers()
+            with open(STATIC_DIR / "script.js", mode="r") as file:
+                code = file.read()
+                self.wfile.write(code.encode("utf-8"))
 
         else:
             self.send_response(404)
@@ -73,6 +78,11 @@ class RequestHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
 
             self.wfile.write(b'{"message": "Shutdown requested"}')
+
+        else:
+            self.send_response(404)
+            self.end_headers()
+            self.wfile.write(b"Unknown route")
 
     def log_message(self, format, *args):
         pass

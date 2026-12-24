@@ -1,11 +1,12 @@
 import json
-import urllib.error
 import urllib.request
 
 def fetch_ip_info():
     response = urllib.request.urlopen("https://ipinfo.io/json", timeout = 30)
     data = json.load(response)
-    if not(data.get("ip") in [None, ""] or data.get("org") in [None, ""]):
+    ip = data.get("ip")
+    org = data.get("org")
+    if ip is not None and org is not None and bool(ip.strip()) and bool(org.strip()):
         separate = data["org"].split(" ", 1)
 
         if len(separate) == 2:
@@ -14,7 +15,3 @@ def fetch_ip_info():
             raise ValueError("Missing network name")
     else:
         raise ValueError("Missing key or value")
-
-
-a = fetch_ip_info()
-print(f"ip: {a['ip']}\nasn: {a['asn']}\nnetwork: {a['network']}\norg: {a['org']}")

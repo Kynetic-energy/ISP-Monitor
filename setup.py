@@ -9,10 +9,16 @@ PYTHON = Path(sys.executable).with_name("python.exe")
 MAIN_FILE = PROJECT_DIR / "main.py"
 STARTUP_DIR = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs/Startup"
 SHORTCUT_PATH = STARTUP_DIR / "ISP Monitor.lnk"
-DESKTOP_DIR = Path(os.path.expandvars(r"%USERPROFILE%\OneDrive\Desktop"))
+result = subprocess.run(
+    ["powershell", "-NoProfile", "-Command", "[Environment]::GetFolderPath('Desktop')"],
+    capture_output=True,
+    text=True
+)
+if result.returncode != 0 or not result.stdout.strip():
+    raise RuntimeError("Could not determine the Windows Desktop directory.")
+DESKTOP_DIR = Path(result.stdout.strip())
 START_SHORTCUT_PATH = DESKTOP_DIR / "Start ISP Monitor.lnk"
 DASHBOARD_SHORTCUT_PATH = DESKTOP_DIR / "ISP Monitor Dashboard.lnk"
-LOG_FILE = PROJECT_DIR / "data" / "isp_monitor.log"
 
 def create_dashboard_shortcut():
     shortcut_script = f"""
@@ -30,11 +36,15 @@ def create_dashboard_shortcut():
 
     if result.returncode == 0:
         print("Dashboard shortcut created.")
+        return True
     else:
         print("Failed to create dashboard shortcut:")
         print(result.stderr)
+        return False
 
 def create_desktop_start_shortcut():
+    if not PYTHON.exists():
+        raise FileNotFoundError("python.exe was not found in the Python installation directory.")
     DESKTOP_DIR.mkdir(parents=True, exist_ok=True)
 
     shortcut_script = f"""
@@ -54,11 +64,16 @@ def create_desktop_start_shortcut():
 
     if result.returncode == 0:
         print("Desktop Start shortcut created.")
+        return True
     else:
         print("Failed to create desktop shortcut:")
         print(result.stderr)
+        return False
+    
 
 def create_startup_shortcut():
+    if not PYTHONW.exists():
+        raise FileNotFoundError("pythonw.exe was not found in the Python installation directory.")
     STARTUP_DIR.mkdir(parents=True, exist_ok=True)
 
     shortcut_script = f"""
@@ -79,9 +94,11 @@ def create_startup_shortcut():
 
     if result.returncode == 0:
         print("Startup shortcut created.")
+        return True
     else:
         print("Failed to create shortcut:")
         print(result.stderr)
+        return False 
 
 def remove_startup_shortcut():
     if SHORTCUT_PATH.exists():
@@ -90,10 +107,9 @@ def remove_startup_shortcut():
     else:
         print("No startup shortcut found.")
 
-def is_startup_enabled():
-    return SHORTCUT_PATH.exists()
-
 def launch_monitor():
+    if not PYTHONW.exists():
+        raise FileNotFoundError("pythonw.exe was not found in the Python installation directory.")
     subprocess.Popen(
         [str(PYTHONW), str(MAIN_FILE)],
         cwd=PROJECT_DIR,
@@ -101,11 +117,14 @@ def launch_monitor():
         stderr=subprocess.DEVNULL
     )
 def setup_application():
-    create_startup_shortcut()
-    create_desktop_start_shortcut()
-    create_dashboard_shortcut()
+    if not create_startup_shortcut():
+        return
+    if not create_desktop_start_shortcut():
+        remove_startup_shortcut()
+        return
+    if not create_dashboard_shortcut():
+        print("Warning: Dashboard shortcut could not be created. You can still access the dashboard manually.")
     launch_monitor()
 
 if __name__ == "__main__":
     setup_application()
-    print("Desktop path:", DESKTOP_DIR)

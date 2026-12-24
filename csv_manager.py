@@ -1,36 +1,38 @@
+from pathlib import Path
 import csv
-import os
+
+PROJECT_DIR = Path(__file__).resolve().parent
+CSV_PATH = PROJECT_DIR / "data" / "isp_history.csv"
 
 def initialize_csv():
     try:
-        with open("./data/isp_history.csv",mode = "r") as file:
+        with open(CSV_PATH,mode = "r") as file:
             pass
-        if os.path.getsize("./data/isp_history.csv") == 0:
-            with open("./data/isp_history.csv",mode = "w", newline = "") as file:
+        if CSV_PATH.stat().st_size == 0:
+            with open(CSV_PATH,mode = "w", newline = "") as file:
                     w = csv.DictWriter(file, fieldnames = ["Timestamp", "PublicIP", "ASN", "Network", "Event"] )
                     w.writeheader()
 
     except FileNotFoundError:
-        os.makedirs("./data", exist_ok=True)
-        with open("./data/isp_history.csv",mode = "x", newline = "") as file:
+        CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(CSV_PATH,mode = "x", newline = "") as file:
             w = csv.writer(file)
             w.writerow(["Timestamp", "PublicIP", "ASN", "Network", "Event"])
-    with open("./data/isp_history.csv", "r") as file:
-        print(repr(file.readline()))
+
 
 def read_csv():
-    with open("./data/isp_history.csv",mode = "r") as file:
+    with open(CSV_PATH,mode = "r") as file:
         r = csv.DictReader(file)
         data = list(r)
         return data
 
 def append_csv(record):
-    with open("./data/isp_history.csv",mode = "a", newline = "") as file:
+    with open(CSV_PATH,mode = "a", newline = "") as file:
         w = csv.DictWriter(file, fieldnames = ["Timestamp", "PublicIP", "ASN", "Network", "Event"] )
         w.writerow(record)
 
 def write_csv(record):
-    with open("./data/isp_history.csv",mode = "w", newline = "") as file:
+    with open(CSV_PATH,mode = "w", newline = "") as file:
         w = csv.DictWriter(file, fieldnames = ["Timestamp", "PublicIP", "ASN", "Network", "Event"] )
         w.writeheader()
         w.writerows(record)
@@ -48,5 +50,3 @@ def update_current(record):
     write_csv(data)
 
 
-if __name__ == "__main__":
-    pass
