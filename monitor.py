@@ -1,8 +1,7 @@
 import csv_manager
 import ip_fetcher
 import logging
-import time
-from datetime import datetime, UTC
+from datetime import datetime
 
 def detect_change(previous, latest):
     ip_changed = latest["ip"] != previous["PublicIP"]
@@ -17,32 +16,34 @@ def detect_change(previous, latest):
         return None
 
 def format_record(record):
-    formated = {
+    formatted = {
         "Timestamp" : datetime.now().astimezone().isoformat(sep=" ", timespec="seconds"),
         "PublicIP" : record["ip"],
         "ASN" : record["asn"],
         "Network" : record["network"],
         "Event" : "Current"
     }
-    return formated
+    return formatted
 
 def process_observation(latest):
     data = csv_manager.read_csv()
     previous = {}
+    current_index = None
     current_exists = False
-    for i in data[::-1]:
-        if i["Event"] == "Current":
+    for index in range(len(data) - 1, -1, -1):
+        if data[index]["Event"] == "Current":
             current_exists = True
-            previous = i
+            current_index = index
+            previous = data[index]
             break
 
     if len(data) < 1:
+        logging.info("Initial observation: %s (%s)", latest["ip"], latest["org"])
         latest = format_record(latest)
         value = latest.copy()
         value["Event"] = "Initial observation"
         csv_manager.append_csv(value)
         csv_manager.append_csv(latest)
-        logging.info("Initial observation: %s (%s)", latest["ip"], latest["org"])
         return
 
     if not current_exists:
@@ -51,27 +52,26 @@ def process_observation(latest):
     latest = format_record(latest)
 
     if current_exists:
-        if change == None:
+        if change is None:
             csv_manager.update_current(latest)
 
         else:
-            logging.info("%s: %s (%s)", change, latest["ip"], latest["org"])
+            logging.info("%s: %s (%s)", change, latest["PublicIP"], latest["Network"])
             value = latest.copy()
             value["Event"] = change
-            data [-1] = value
+            data [current_index] = value
             csv_manager.write_csv(data)
             csv_manager.append_csv(latest)
 
     else:
-        if change == None:
+        if change is None:
             csv_manager.append_csv(latest)
 
         else:
-            logging.info("%s: %s (%s)", change, latest["ip"], latest["org"])
+            logging.info("%s: %s (%s)", change, latest["PublicIP"], latest["Network"])
             value = latest.copy()
             value["Event"] = change
-            data [-1] = value
-            csv_manager.write_csv(data)
+            csv_manager.append_csv(value)
             csv_manager.append_csv(latest)
 
 def monitor_loop(stop_event):
@@ -82,7 +82,3 @@ def monitor_loop(stop_event):
         except Exception:
             logging.exception("Monitoring error")
         stop_event.wait(300)
-
-if __name__ == "__main__":
-    csv_manager.initialize_csv()
-    monitor_loop()
