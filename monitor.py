@@ -5,14 +5,14 @@ from datetime import datetime
 
 def detect_change(previous, latest):
     ip_changed = latest["ip"] != previous["PublicIP"]
-    isp_changed = latest ["asn"] != previous["ASN"] or latest["network"] != previous["Network"]
+    isp_changed = latest["asn"] != previous["ASN"] or latest["network"] != previous["Network"]
     if ip_changed and isp_changed:
         return "Public IP and ISP changed"
     elif ip_changed:
         return "Public IP changed"
     elif isp_changed:
         return "ISP changed"
-    else :
+    else:
         return None
 
 def format_record(record):
@@ -27,7 +27,6 @@ def format_record(record):
 
 def process_observation(latest):
     data = csv_manager.read_csv()
-    previous = {}
     current_index = None
     current_exists = False
     for index in range(len(data) - 1, -1, -1):
@@ -37,7 +36,7 @@ def process_observation(latest):
             previous = data[index]
             break
 
-    if len(data) < 1:
+    if not data:
         logging.info("Initial observation: %s (%s)", latest["ip"], latest["org"])
         latest = format_record(latest)
         value = latest.copy()
@@ -51,28 +50,27 @@ def process_observation(latest):
     change = detect_change(previous, latest)
     latest = format_record(latest)
 
-    if current_exists:
-        if change is None:
+    if change is None:
+
+        if current_exists:
             csv_manager.update_current(latest)
 
         else:
-            logging.info("%s: %s (%s)", change, latest["PublicIP"], latest["Network"])
-            value = latest.copy()
-            value["Event"] = change
-            data [current_index] = value
-            csv_manager.write_csv(data)
             csv_manager.append_csv(latest)
 
     else:
-        if change is None:
-            csv_manager.append_csv(latest)
+        logging.info("%s: %s (%s)", change, latest["PublicIP"], latest["Network"])
+        value = latest.copy()
+        value["Event"] = change
+
+        if current_exists:
+            data[current_index] = value
+            csv_manager.write_csv(data)
 
         else:
-            logging.info("%s: %s (%s)", change, latest["PublicIP"], latest["Network"])
-            value = latest.copy()
-            value["Event"] = change
             csv_manager.append_csv(value)
-            csv_manager.append_csv(latest)
+
+        csv_manager.append_csv(latest)
 
 def monitor_loop(stop_event):
     while not stop_event.is_set():

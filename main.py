@@ -13,7 +13,7 @@ def is_server_running():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         return sock.connect_ex(("127.0.0.1", 8000)) == 0
 
-if __name__ == "__main__":
+def main():
 
     os.chdir(Path(__file__).resolve().parent)
     
@@ -21,7 +21,7 @@ if __name__ == "__main__":
 
     if is_server_running():
         logging.warning("ISP Monitor is already running.")
-        raise SystemExit
+        raise SystemExit("ISP Monitor is already running.")
 
     stop_event = threading.Event()
 
@@ -36,8 +36,8 @@ if __name__ == "__main__":
         
         http_server = server.create_server(stop_event)
     
-        monitor_thread = threading.Thread(target = monitor.monitor_loop, args = (stop_event,))
-        server_thread = threading.Thread(target = http_server.serve_forever)
+        monitor_thread = threading.Thread(target=monitor.monitor_loop, args=(stop_event,))
+        server_thread = threading.Thread(target=http_server.serve_forever)
 
         logging.info("ISP Monitor starting")
         monitor_thread.start()
@@ -64,5 +64,5 @@ if __name__ == "__main__":
             if http_server is not None:
                 http_server.server_close()
 
-
-
+if __name__ == "__main__":
+    main()

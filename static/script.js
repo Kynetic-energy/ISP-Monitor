@@ -21,7 +21,7 @@ stop.addEventListener("click", ()=>{
      if (confirm("THIS WILL STOP MONITORING\n\n\nAre you sure?")){
         fetch("/api/stop", {method : "POST"})
             .then(response => {
-                if (!response.ok) throw new Error("Failed to fetch current connection");
+                if (!response.ok) throw new Error("Failed to stop ISP Monitor");
                 return response
             })
             .catch(error => {console.error(error);})
