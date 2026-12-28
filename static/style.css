@@ -391,3 +391,104 @@ body {
 .status-offline {
     color: #ed5965;
 }
+
+/* Stop Confirmation Modal */
+
+.stop-modal {
+    width: min(420px, calc(100% - 40px));
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.stop-modal::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+}
+
+.modal-content {
+    padding: 30px;
+    text-align: center;
+}
+
+.modal-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(220, 53, 69, 0.15);
+    color: var(--danger);
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.modal-content h2 {
+    margin-bottom: 12px;
+}
+
+.modal-content p {
+    margin-bottom: 26px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.modal-buttons button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.cancel-button {
+    background: var(--surface-secondary);
+    color: var(--text);
+}
+
+.cancel-button:hover {
+    background: var(--border);
+}
+
+.confirm-stop-button {
+    background: var(--danger);
+    color: white;
+}
+
+.confirm-stop-button:hover {
+    background: var(--danger-hover);
+}
+
+.modal-buttons button:hover {
+    transform: translateY(-1px);
+}
+
+.stop-modal[open] {
+    animation: modal-appear 0.2s ease-out;
+}
+
+@keyframes modal-appear {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}

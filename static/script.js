@@ -15,18 +15,38 @@ refresh.addEventListener("click", ()=>{
     fetchHistory()
 })
 
-const stop = document.getElementById("stop-button");
 
-stop.addEventListener("click", ()=>{
-     if (confirm("THIS WILL STOP MONITORING\n\n\nAre you sure?")){
-        fetch("/api/stop", {method : "POST"})
-            .then(response => {
-                if (!response.ok) throw new Error("Failed to stop ISP Monitor");
-                return response
-            })
-            .catch(error => {console.error(error);})
-    }
-})
+const stop = document.getElementById("stop-button");
+const stopModal = document.getElementById("stop-modal");
+const cancelStop = document.getElementById("cancel-stop");
+const confirmStop = document.getElementById("confirm-stop");
+
+// Open confirmation modal
+stop.addEventListener("click", () => {
+    stopModal.showModal();
+});
+
+// Cancel shutdown
+cancelStop.addEventListener("click", () => {
+    stopModal.close();
+});
+
+// Confirm shutdown
+confirmStop.addEventListener("click", () => {
+    stopModal.close();
+
+    fetch("/api/stop", { method: "POST" })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Failed to stop ISP Monitor");
+            }
+            return response;
+        })
+        .catch(error => {
+            console.error(error);
+        });
+});
+
 
 let currentOnline = false;
 let historyOnline = false;
