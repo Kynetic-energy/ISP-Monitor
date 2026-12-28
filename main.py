@@ -50,16 +50,19 @@ if __name__ == "__main__":
     finally:
         stop_event.set()
         logging.info("ISP Monitor stopping")
-
-        if server_started:
-            http_server.shutdown()
-            server_thread.join()
-
-        if monitor_started:
-            monitor_thread.join()
-
-        if http_server is not None:
-            http_server.server_close()
+        try:
+            try:
+                if server_started:
+                    try:
+                        http_server.shutdown()
+                    finally:
+                        server_thread.join()
+            finally:
+                if monitor_started:
+                    monitor_thread.join()
+        finally:
+            if http_server is not None:
+                http_server.server_close()
 
 
 

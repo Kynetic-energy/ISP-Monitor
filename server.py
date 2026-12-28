@@ -12,15 +12,31 @@ class RequestHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         
         if self.path == "/":
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.end_headers()
-            with open(TEMPLATE_DIR / "index.html", mode="r") as file:
-                code = file.read()
+            
+            try:
+                with open(TEMPLATE_DIR / "index.html", mode="r") as file:
+                    code = file.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.end_headers()
                 self.wfile.write(code.encode("utf-8"))
-
+            except FileNotFoundError:
+                self.send_response(500)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(b"Dashboard template unavailable")
+                logging.exception("Dashboard template unavailable")
         elif self.path == "/api/current":
-            data = csv_manager.read_csv()
+            try:
+                data = csv_manager.read_csv()
+            except OSError:
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                output = json.dumps({"error": "Could not read ISP history"})
+                self.wfile.write(output.encode("utf-8"))
+                logging.exception("Could not read ISP history")
+                return
             output = None
             for i in data[::-1]:
                 if i["Event"] == "Current":
@@ -41,28 +57,53 @@ class RequestHandler(http.server.BaseHTTPRequestHandler):
                 self.wfile.write(output.encode("utf-8"))
 
         elif self.path == "/api/history":
+            try:
+                data = csv_manager.read_csv()
+            except OSError:
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                output = json.dumps({"error": "Could not read ISP history"})
+                self.wfile.write(output.encode("utf-8"))
+                logging.exception("Could not read ISP history")
+                return
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            data = csv_manager.read_csv()
             output = json.dumps(data)
             self.wfile.write(output.encode("utf-8"))
 
         elif self.path == "/static/style.css":
-            self.send_response(200)
-            self.send_header("Content-Type", "text/css")
-            self.end_headers()
-            with open(STATIC_DIR / "style.css", mode="r") as file:
-                code = file.read()
+            try:
+                with open(STATIC_DIR / "style.css", mode="r") as file:
+                    code = file.read()
+                    
+                self.send_response(200)
+                self.send_header("Content-Type", "text/css; charset=utf-8")
+                self.end_headers()
                 self.wfile.write(code.encode("utf-8"))
-
+            except FileNotFoundError:
+                self.send_response(500)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(b"Stylesheet unavailable")
+                logging.exception("Stylesheet unavailable")
+            
         elif self.path == "/static/script.js":
-            self.send_response(200)
-            self.send_header("Content-Type", "text/javascript; charset=utf-8")
-            self.end_headers()
-            with open(STATIC_DIR / "script.js", mode="r") as file:
-                code = file.read()
+            try:
+                with open(STATIC_DIR / "script.js", mode="r") as file:
+                    code = file.read()
+                    
+                self.send_response(200)
+                self.send_header("Content-Type", "text/javascript; charset=utf-8")
+                self.end_headers()
                 self.wfile.write(code.encode("utf-8"))
+            except FileNotFoundError:
+                self.send_response(500)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(b"Dashboard script unavailable")
+                logging.exception("Dashboard script unavailable")
 
         else:
             self.send_response(404)
